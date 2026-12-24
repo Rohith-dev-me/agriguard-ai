@@ -2,6 +2,8 @@
 
 **AgriGuard** is a security-first, deep learning web application that helps farmers detect crop leaf diseases from photos, understand leaf symptoms, and get actionable **medicine, organic care, and prevention** instructions — processed **100% in memory with zero user data stored on disk**.
 
+- **Live Web App (Vercel):** https://agriguard-ai-rho.vercel.app/
+
 ---
 
 ## Team Members
@@ -38,7 +40,7 @@
 | **Data & Image Processing** | NumPy, Pillow, scikit-learn |
 | **Backend API** | FastAPI, Uvicorn (async multipart upload, in-memory inference) |
 | **Frontend UI** | Semantic HTML5, CSS3 (warm beige `#f5f0e6` & forest green `#113726`), Vanilla JS + HTML5 Canvas Cropper |
-| **Hosting** | Docker / Hugging Face Spaces (24/7) |
+| **Inference & Hosting** | ONNX Runtime (`16.65 MB` model) on **Vercel** (`Fluid Compute`) |
 | **Presentation** | [AgriGuard_Presentation.pdf](AgriGuard_Presentation.pdf) & [AgriGuard_Presentation.pptx](AgriGuard_Presentation.pptx) |
 
 ---

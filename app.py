@@ -1,4 +1,4 @@
-"""Security-hardened FastAPI backend for Crop Disease Detection & Treatment Guidance."""
+"""Security-hardened FastAPI backend (ONNX Runtime) for AgriGuard Crop Disease Detection."""
 
 from __future__ import annotations
 
@@ -8,27 +8,29 @@ import time
 from pathlib import Path
 
 import numpy as np
-import tensorflow as tf
+import onnxruntime as ort
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 PROJECT_DIR = Path(__file__).resolve().parent
-MODEL_PATH = PROJECT_DIR / "models" / "crop_disease_model.keras"
+MODEL_PATH = PROJECT_DIR / "models" / "crop_disease_model.onnx"
 CLASS_NAMES_PATH = PROJECT_DIR / "data" / "class_names.json"
 DISEASE_INFO_PATH = PROJECT_DIR / "data" / "disease_info.json"
 STATIC_DIR = PROJECT_DIR / "static"
 INDEX_HTML_PATH = STATIC_DIR / "index.html"
 
 IMG_SIZE = (224, 224)
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB hard cap
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # 4 MB cap (fits Vercel 4.5 MB body limit)
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 Image.MAX_IMAGE_PIXELS = 25_000_000  # Guard against decompression-bomb DoS
 
 class_names: list[str] = json.loads(CLASS_NAMES_PATH.read_text(encoding="utf-8"))
 disease_kb: dict[str, dict] = json.loads(DISEASE_INFO_PATH.read_text(encoding="utf-8"))
-model: tf.keras.Model = tf.keras.models.load_model(MODEL_PATH)
+
+session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+input_name = session.get_inputs()[0].name
 
 app = FastAPI(title="AgriGuard Crop Disease Detection", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -36,7 +38,6 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.middleware("http")
 async def security_middleware(request: Request, call_next):
-    # Fetch Metadata isolation for non-navigational API endpoints
     if request.url.path == "/predict":
         site = request.headers.get("sec-fetch-site")
         if site == "cross-site":
@@ -68,7 +69,7 @@ def validate_and_preprocess(raw_bytes: bytes) -> np.ndarray:
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Empty file uploaded.")
     if len(raw_bytes) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="File too large (max 5 MB).")
+        raise HTTPException(status_code=413, detail="File too large (max 4 MB).")
 
     try:
         with Image.open(io.BytesIO(raw_bytes)) as img:
@@ -79,7 +80,6 @@ def validate_and_preprocess(raw_bytes: bytes) -> np.ndarray:
                 )
             img.verify()
 
-        # Re-open after verify() to decode pixels cleanly (strips EXIF/GPS metadata)
         with Image.open(io.BytesIO(raw_bytes)) as img:
             rgb = img.convert("RGB").resize(IMG_SIZE, Image.Resampling.BILINEAR)
             arr = np.asarray(rgb, dtype=np.float32)
@@ -88,7 +88,7 @@ def validate_and_preprocess(raw_bytes: bytes) -> np.ndarray:
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError):
         raise HTTPException(status_code=400, detail="Invalid or corrupted image file.")
 
-    # EfficientNetB0 expects [0, 255] float32 RGB inputs directly (built-in Rescaling)
+    # EfficientNetB0 expects [0, 255] float32 RGB inputs directly
     return np.expand_dims(arr, axis=0)
 
 
@@ -99,7 +99,7 @@ async def home() -> HTMLResponse:
 
 @app.get("/health")
 async def health() -> JSONResponse:
-    return JSONResponse({"status": "ok", "num_classes": len(class_names)})
+    return JSONResponse({"status": "ok", "num_classes": len(class_names), "runtime": "onnxruntime"})
 
 
 @app.post("/predict")
@@ -108,7 +108,7 @@ async def predict(file: UploadFile = File(...)) -> JSONResponse:
     batch = validate_and_preprocess(raw_bytes)
 
     t0 = time.perf_counter()
-    probs = model.predict(batch, verbose=0)[0]
+    probs = session.run(None, {input_name: batch})[0][0]
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     top_indices = np.argsort(probs)[::-1][:3]

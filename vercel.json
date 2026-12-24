@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{models/*.keras,*.pdf,*.pptx,Dockerfile}"
+    }
+  }
+}

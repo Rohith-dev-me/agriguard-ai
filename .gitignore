@@ -1,0 +1,10 @@
+# Large feature caches and local-path dataset splits
+cache/
+data/splits.json
+
+# Python bytecode & environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env

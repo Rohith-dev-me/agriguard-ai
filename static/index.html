@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriGuard — AI Crop Disease Detection &amp; Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/static/hero-crops.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="/static/styles.css?v=8" />
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </span>
+        AgriGuard
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#analyzer">What We Do</a></li>
+          <li><a href="#impact">Technology</a></li>
+          <li><a href="#security">Security</a></li>
+        </ul>
+      </nav>
+
+      <a class="pill-btn pill-white" href="#analyzer">Scan a Leaf</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>We can protect every Harvest with Nature &amp; AI</h1>
+          <p>Instant crop leaf diagnosis, detailed symptom breakdowns, and actionable medicine &amp; organic care — processed securely in memory.</p>
+          <a class="pill-btn pill-white" href="#analyzer">Analyze Leaf Now</a>
+        </div>
+
+        <div class="hero-pills" aria-label="Platform highlights">
+          <span class="glass-pill">99.18% Verified Accuracy</span>
+          <span class="glass-pill">38 Crop &amp; Disease Classes</span>
+          <span class="glass-pill">Zero-Storage Privacy</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <h2>Built for Farmers, Verified for Trust</h2>
+          <p>We saw growers losing harvests to late-detected crop diseases — so we built a fast, zero-storage AI assistant that works right from a phone or laptop.</p>
+        </div>
+
+        <div class="showcase-strip reveal">
+          <div class="showcase-card side">
+            <img src="/static/leaf-left.jpg" alt="Healthy apple leaf specimen" loading="lazy" />
+          </div>
+          <div class="showcase-card center">
+            <img src="/static/tech-crops.jpg" alt="Vibrant sunlit crop leaves in field" loading="lazy" />
+            <div class="showcase-caption">99.18% Verified AI Accuracy</div>
+          </div>
+          <div class="showcase-card side">
+            <img src="/static/leaf-right.jpg" alt="Healthy tomato leaf specimen" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="analyzer">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <h2>Diagnosis that matters, Care you can act on</h2>
+          <p>Upload a leaf photo, drag or zoom to frame the leaf, and get instant condition details plus recommended medicine and preventive care.</p>
+        </div>
+
+        <div class="step-pills reveal" aria-label="Workflow steps">
+          <span class="step-pill active" id="step1Pill">1. Upload &amp; Frame Leaf</span>
+          <span class="step-arrow" aria-hidden="true">&rarr;</span>
+          <span class="step-pill" id="step2Pill">2. Diagnosis, Medicine &amp; Care</span>
+        </div>
+
+        <div class="analyzer-grid reveal">
+          <div class="panel">
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#113726" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span class="drop-title" id="fileLabel">Click or drag &amp; drop a leaf photo</span>
+              <span class="drop-sub">JPEG, PNG, or WEBP • Max 5 MB • EXIF stripped automatically</span>
+              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+            </label>
+
+            <div class="cropper-wrap" id="cropperWrap">
+              <div class="cropper-top">
+                <span>Drag image to center the leaf</span>
+                <div class="cropper-actions">
+                  <button type="button" class="pill-btn pill-outline pill-sm" id="changePhotoBtn">Change Photo</button>
+                  <button type="button" class="pill-btn pill-outline pill-sm" id="resetCropBtn">Reset</button>
+                </div>
+              </div>
+              <canvas id="cropCanvas" class="crop-canvas" width="300" height="300" aria-label="Leaf framing preview"></canvas>
+              <div class="zoom-row">
+                <label for="zoomRange">Zoom</label>
+                <input id="zoomRange" type="range" min="1" max="3" step="0.05" value="1" />
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="pill-btn pill-forest" id="analyzeBtn" disabled>Analyze Framed Leaf</button>
+            </div>
+            <div id="errorBox" class="error-msg" role="alert"></div>
+          </div>
+
+          <div class="panel">
+            <div id="emptyState" class="empty-state">
+              <h3>Ready for your leaf photo</h3>
+              <p>Upload an image on the left to view the detailed condition description, recommended medicine, organic care, and prevention steps.</p>
+            </div>
+
+            <div id="diagnosisCard" class="diagnosis-card">
+              <div class="diag-header">
+                <div>
+                  <div class="diag-crop" id="diagCrop"></div>
+                  <h3 class="diag-title" id="diagCondition"></h3>
+                </div>
+                <span class="status-badge" id="diagBadge"></span>
+              </div>
+
+              <div class="info-block">
+                <h3>Leaf &amp; Condition Description</h3>
+                <p id="diagDesc"></p>
+              </div>
+
+              <div class="info-block">
+                <h3>Visual Symptoms</h3>
+                <p id="diagSymptoms"></p>
+              </div>
+
+              <div class="care-grid">
+                <div class="info-block care-medicine">
+                  <h3>Recommended Medicine</h3>
+                  <p id="diagMedicine"></p>
+                </div>
+                <div class="info-block care-organic">
+                  <h3>Organic &amp; Field Care</h3>
+                  <p id="diagOrganic"></p>
+                </div>
+              </div>
+
+              <div class="info-block">
+                <h3>Prevention &amp; Spread Control</h3>
+                <p id="diagPrevention"></p>
+              </div>
+
+              <div class="info-block">
+                <h3>Top-3 Model Predictions</h3>
+                <div class="alt-list" id="altList"></div>
+              </div>
+
+              <div class="disclaimer" id="inferenceMeta"></div>
+              <div class="disclaimer">Note: Always follow local agricultural extension guidelines and chemical label safety instructions before spraying.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="impact">
+      <div class="container impact-grid">
+        <div class="impact-visual reveal">
+          <div class="stats-overlay">
+            <h3>Model Diagnostics</h3>
+            <div class="stat-meter">
+              <div class="stat-meter-top">
+                <span>Validation Accuracy</span>
+                <span>99.18%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="--pct: 99.18%;"></div>
+              </div>
+            </div>
+            <div class="stat-meter">
+              <div class="stat-meter-top">
+                <span>Macro F1 Score</span>
+                <span>96.31%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="--pct: 96.31%;"></div>
+              </div>
+            </div>
+            <div class="stat-meter">
+              <div class="stat-meter-top">
+                <span>Dataset Integrity</span>
+                <span>100%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="--pct: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div class="section-header">
+            <h2>Precision you can verify, Speed built for the field</h2>
+            <p>Trained with lightweight CNN transfer learning (`EfficientNetB0`) on verified PlantVillage imagery for high-accuracy field inference.</p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-num">99.2%</div>
+              <div class="kpi-label">Validation accuracy</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-num">38</div>
+              <div class="kpi-label">Crop &amp; disease classes</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-num">54,305</div>
+              <div class="kpi-label">Verified training images</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-num">0 Bytes</div>
+              <div class="kpi-label">User photos saved to disk</div>
+            </div>
+          </div>
+
+          <a class="pill-btn pill-forest" href="#security">Explore Security Architecture</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="security">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>This is how we secure every Scan</h2>
+          <p>Engineered from the ground up with strict input validation, zero-disk privacy, and deterministic care guidance.</p>
+        </div>
+
+        <div class="service-list">
+          <div class="service-row reveal">
+            <span class="num-badge">01</span>
+            <div>
+              <h3>Magic-Byte &amp; Decompression-Bomb Guard</h3>
+              <p>Every upload is bounded to 5 MB, capped at 25M pixels, and verified with Pillow header checks (JPEG/PNG/WEBP only) to block disguised executables.</p>
+            </div>
+            <svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </div>
+
+          <div class="service-row reveal">
+            <span class="num-badge">02</span>
+            <div>
+              <h3>Zero-Disk In-Memory Processing</h3>
+              <p>Farmer photos are decoded in RAM, re-encoded to strip GPS/EXIF metadata, and discarded immediately after prediction — eliminating path traversal and data leaks.</p>
+            </div>
+            <svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </div>
+
+          <div class="service-row reveal">
+            <span class="num-badge">03</span>
+            <div>
+              <h3>Strict CSP, Fetch Metadata &amp; XSS Defense</h3>
+              <p>Enforces Content-Security-Policy, X-Frame-Options: DENY, nosniff, cross-site fetch isolation, and safe DOM textContent rendering with zero innerHTML sinks.</p>
+            </div>
+            <svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </div>
+
+          <div class="service-row reveal">
+            <span class="num-badge">04</span>
+            <div>
+              <h3>Deterministic Medicine &amp; Care Knowledge Base</h3>
+              <p>Diagnosis maps unstructured leaf pixels into a curated 38-class structured JSON guide so medicine recommendations never hallucinate.</p>
+            </div>
+            <svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-pitch">
+          <strong>AgriGuard AI</strong>
+          <p>Lightweight CNN crop disease detection with zero-storage privacy and actionable treatment guidance for farmers.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li><a href="#analyzer">Leaf Analyzer</a></li>
+              <li><a href="#impact">Model Metrics</a></li>
+              <li><a href="#security">Security Design</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Model</h4>
+            <ul>
+              <li><a href="#impact">MobileNetV2 CNN</a></li>
+              <li><a href="#impact">38 PlantVillage Classes</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <span>Built for Hackathon Demo • Local-First &amp; Privacy-Preserving</span>
+        <span>Security Headers Enabled</span>
+      </div>
+
+      <div class="footer-wordmark" aria-hidden="true">AgriGuard</div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js?v=9"></script>
+</body>
+</html>

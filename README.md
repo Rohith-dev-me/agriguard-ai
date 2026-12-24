@@ -2,8 +2,6 @@
 
 **AgriGuard** is a security-first, deep learning web application that helps farmers detect crop leaf diseases from photos, understand leaf symptoms, and get actionable **medicine, organic care, and prevention** instructions — processed **100% in memory with zero user data stored on disk**.
 
-- **Live Demo (Cloudflare Tunnel):** https://aquatic-physical-titanium-samples.trycloudflare.com
-
 ---
 
 ## Team Members
@@ -40,7 +38,7 @@
 | **Data & Image Processing** | NumPy, Pillow, scikit-learn |
 | **Backend API** | FastAPI, Uvicorn (async multipart upload, in-memory inference) |
 | **Frontend UI** | Semantic HTML5, CSS3 (warm beige `#f5f0e6` & forest green `#113726`), Vanilla JS + HTML5 Canvas Cropper |
-| **Hosting** | Cloudflare Tunnel (`cloudflared`) |
+| **Hosting** | Docker / Hugging Face Spaces (24/7) |
 | **Presentation** | [AgriGuard_Presentation.pdf](AgriGuard_Presentation.pdf) & [AgriGuard_Presentation.pptx](AgriGuard_Presentation.pptx) |
 
 ---
@@ -59,3 +57,10 @@ pip install -r requirements.txt
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 Open **http://127.0.0.1:8000** in your browser.
+
+---
+
+## Deploy 24/7 (Hugging Face Spaces — Free 16 GB RAM)
+1. Create a new **Docker** Space on [huggingface.co/spaces](https://huggingface.co/spaces).
+2. Connect or push this repository (`Dockerfile` runs non-root `uvicorn` on port `7860`).
+
